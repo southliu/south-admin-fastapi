@@ -63,7 +63,7 @@ utils/security.py    bcrypt 密码加密/校验、JWT 签发/解析
 
 - **响应格式**：统一 `ResponseModel {code, message, data}`；分页用 `PageData`（items/page/pageSize/total/totalPages）。所有 Pydantic 字段 snake_case，CamelModel 自动别名成 camelCase。
 - **业务异常**：services 层 `raise ValueError("中文提示")` → 路由层捕获后 `raise HTTPException(status_code=200, detail=str(e))` → 全局处理器转为 HTTP 200 + `{code: 500, message}`。不要在 services 里直接抛 HTTPException。
-- **认证失败**：HTTP 200 + 响应体 `code: 401`（AuthError），前端按 code 判断。
+- **登录失效/过期**：HTTP 200 + 响应体 `code: 401`（AuthError）；无操作权限使用 `code: 403`（PermissionDeniedError）。前端仅在 401 时清除登录状态。
 - **只读模式**：`config.yaml` 的 `readonly.enabled: 1` 时，除 `/system/user/login` 与 GET/HEAD/OPTIONS 外的请求全部拒绝，返回 HTTP 200 + `code: 500`（ReadOnlyMiddleware）。
 - **PUT 更新语义**：全量替换。nullable 字段"不传/传空（null 或 ''）"一律视为清空（见 83f9c5f、87ced1c）。前端 `filterEmptyStr` 现在会发送空字符串，与该语义配套。
 - **菜单 rule 与权限联动**：rule 非空 → 复用/新建/重命名 SysPermission；清空 → 仅解除关联（permission_id = null），权限记录由权限管理独立维护。`SysPermission.name` 有 UNIQUE 约束，写入前必须查重。

@@ -107,6 +107,8 @@ docker exec admin bash -c "mysql -u root -p'your_password' --default-character-s
 Authorization: Bearer <token>
 ```
 
+登录失效或过期返回 HTTP 200 + `code: 401`，提示“登录过期请重新登录”；无权限访问返回 HTTP 200 + `code: 403`。前端仅在 401 时清除 Token 并跳转登录页。
+
 ## 部署操作
 
 ### 0. 准备 Docker Compose

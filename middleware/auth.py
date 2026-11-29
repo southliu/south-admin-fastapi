@@ -26,17 +26,17 @@ async def auth_error_handler(request: Request, exc: AuthError) -> JSONResponse:
     request.state.audit_code = 401
     return JSONResponse(
         status_code=200,
-        content={"code": 401, "data": "", "message": "无效权限访问"},
+        content={"code": 401, "data": "", "message": "登录过期请重新登录"},
     )
 
 
 async def permission_error_handler(
     request: Request, exc: PermissionDeniedError
 ) -> JSONResponse:
-    request.state.audit_code = 500
+    request.state.audit_code = 403
     return JSONResponse(
         status_code=200,
-        content={"code": 500, "data": "", "message": "没有操作权限"},
+        content={"code": 403, "data": "", "message": "无权限访问"},
     )
 
 

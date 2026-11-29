@@ -1,6 +1,7 @@
 import asyncio
 import json
 import unittest
+from datetime import timedelta
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock, patch
 
@@ -10,7 +11,9 @@ from fastapi.security import HTTPAuthorizationCredentials
 from middleware.auth import (
     AuthError,
     PermissionDeniedError,
+    auth_error_handler,
     get_current_user,
+    permission_error_handler,
     require_permission,
 )
 from middleware.log import LogMiddleware
@@ -18,10 +21,47 @@ from schemas.log import CreateLogRequest
 from services.system.access import validate_role_grant, validate_user_grant
 from services.system.log import create_log
 from utils.audit import MAX_AUDIT_BYTES, sanitize_params, sanitize_url
-from utils.security import hash_password, verify_password
+from utils.security import create_access_token, hash_password, verify_password
 
 
 class AuthTests(unittest.IsolatedAsyncioTestCase):
+    async def test_expired_login_and_permission_denial_have_distinct_codes(
+        self,
+    ) -> None:
+        request = Request({"type": "http", "state": {}, "headers": []})
+        credentials = HTTPAuthorizationCredentials(
+            scheme="Bearer",
+            credentials=create_access_token(
+                {"sub": "1"}, timedelta(seconds=-60)
+            ),
+        )
+        with self.assertRaises(AuthError) as error:
+            await get_current_user(request, credentials, AsyncMock())
+        response = await auth_error_handler(request, error.exception)
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            json.loads(response.body),
+            {
+                "code": 401,
+                "data": "",
+                "message": "登录过期请重新登录",
+            },
+        )
+        self.assertEqual(request.state.audit_code, 401)
+        response = await permission_error_handler(
+            request, PermissionDeniedError()
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            json.loads(response.body),
+            {
+                "code": 403,
+                "data": "",
+                "message": "无权限访问",
+            },
+        )
+        self.assertEqual(request.state.audit_code, 403)
+
     async def test_disabled_user_and_invalid_subject_are_rejected(
         self,
     ) -> None:
