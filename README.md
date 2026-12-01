@@ -54,7 +54,21 @@ south-admin-fastApi/
 
 ## 快速开始
 
-### 1. 安装依赖
+### 1. 下载与安装依赖
+- 获取项目代码
+
+```bash
+git clone --depth 1 git@github.com:southliu/south-admin-fastapi.git
+```
+
+- 选择目录
+
+```bash
+cd south-admin-fastapi
+```
+
+
+- 安装依赖
 
 ```bash
 pip install uv
