@@ -1,4 +1,4 @@
-from typing import Annotated
+from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -35,6 +35,14 @@ from services.system.user import (
 from utils.security import create_access_token, verify_password
 
 router = APIRouter(prefix="/user", tags=["用户"])
+
+
+@router.post("/forgetPassword", response_model=ResponseModel)
+async def forget_password(_req: dict[str, Any]) -> ResponseModel:
+    """短信身份验证尚未接入，拒绝修改账号密码。"""
+    raise HTTPException(
+        status_code=200, detail="暂未开通密码找回，请联系管理员"
+    )
 
 
 @router.post("/login", response_model=ResponseModel)

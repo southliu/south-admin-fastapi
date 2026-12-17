@@ -13,6 +13,7 @@ SENSITIVE_KEYS = (
     "accesskey",
     "privatekey",
     "credential",
+    "verification",
     "phone",
     "email",
     "error",
